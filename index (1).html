@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cummins Fest Hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scroll-animations.css">
+<style>
+/* ===== RESET & ROOT ===== */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#04060f;
+  --bg2:#080c1a;
+  --bg3:#0b1020;
+  --neon:#00f5ff;
+  --neon2:#7b2fff;
+  --neon3:#ff2f7b;
+  --gold:#ffd93d;
+  --text:#e8eaf6;
+  --text2:#8892b0;
+  --glass:rgba(255,255,255,0.04);
+  --glass-border:rgba(0,245,255,0.15);
+  --font-head:'Orbitron',monospace;
+  --font-body:'Syne',sans-serif;
+  --font-mono:'Space Mono',monospace;
+  --transition:0.4s cubic-bezier(0.23,1,0.32,1);
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);overflow-x:hidden;line-height:1.6}
+::selection{background:var(--neon);color:#000}
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--neon);border-radius:3px}
+
+/* ===== CANVAS BG ===== */
+#particles-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.4}
+
+/* ===== NAVBAR ===== */
+nav{position:fixed;top:0;left:0;width:100%;z-index:1000;padding:16px 40px;display:flex;align-items:center;justify-content:space-between;transition:var(--transition)}
+nav.scrolled{background:rgba(4,6,15,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--glass-border);padding:10px 40px}
+.nav-logo{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-logo-img{width:42px;height:42px;border-radius:50%;border:2px solid var(--neon);padding:2px;object-fit:cover;background:var(--bg2)}
+.nav-logo-text{font-family:var(--font-head);font-size:1rem;font-weight:700;color:var(--neon);letter-spacing:1px}
+.nav-links{display:flex;gap:6px;list-style:none}
+.nav-links a{text-decoration:none;color:var(--text2);font-size:0.82rem;font-weight:600;letter-spacing:0.5px;padding:8px 14px;border-radius:20px;transition:var(--transition);text-transform:uppercase}
+.nav-links a:hover,.nav-links a.active{color:var(--neon);background:rgba(0,245,255,0.08)}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.hamburger span{width:24px;height:2px;background:var(--neon);border-radius:2px;transition:var(--transition)}
+
+/* ===== SECTIONS ===== */
+section{position:relative;z-index:1;min-height:100vh;padding:100px 60px 60px}
+
+/* ===== HOME PAGE ===== */
+#home{display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding-top:80px}
+.hero-content{text-align:center;z-index:2;position:relative}
+.hero-eyebrow{font-family:var(--font-mono);font-size:0.75rem;color:var(--neon);letter-spacing:4px;text-transform:uppercase;margin-bottom:20px;opacity:0.8}
+.hero-title{font-family:var(--font-head);font-size:clamp(2.5rem,7vw,6rem);font-weight:900;line-height:1.05;margin-bottom:20px;background:linear-gradient(135deg,#fff 30%,var(--neon) 60%,var(--neon2) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:clamp(1rem,2vw,1.3rem);color:var(--text2);max-width:600px;margin:0 auto 40px;font-weight:400}
+.hero-btns{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 32px;border-radius:50px;font-family:var(--font-body);font-weight:700;font-size:0.9rem;letter-spacing:1px;text-transform:uppercase;text-decoration:none;cursor:pointer;border:none;transition:var(--transition);position:relative;overflow:hidden}
+.btn::before{content:'';position:absolute;inset:0;opacity:0;transition:var(--transition)}
+.btn:hover::before{opacity:1}
+.btn-primary{background:linear-gradient(135deg,var(--neon),var(--neon2));color:#000;box-shadow:0 0 30px rgba(0,245,255,0.3)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 50px rgba(0,245,255,0.5)}
+.btn-outline{background:transparent;color:var(--neon);border:1.5px solid var(--neon)}
+.btn-outline:hover{background:rgba(0,245,255,0.1);transform:translateY(-2px)}
+.hero-glow{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(123,47,255,0.15) 0%,transparent 70%);pointer-events:none}
+
+/* About section */
+.section-header{text-align:center;margin-bottom:60px}
+.section-tag{font-family:var(--font-mono);font-size:0.7rem;color:var(--neon);letter-spacing:4px;text-transform:uppercase;margin-bottom:12px;display:block}
+.section-title{font-family:var(--font-head);font-size:clamp(1.8rem,4vw,3rem);font-weight:700;background:linear-gradient(135deg,#fff,var(--text2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;max-width:1100px;margin:0 auto}
+.glass-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;padding:36px;backdrop-filter:blur(10px);transition:var(--transition)}
+.glass-card:hover{border-color:var(--neon);box-shadow:0 0 40px rgba(0,245,255,0.1);transform:translateY(-4px)}
+.card-icon{font-size:2.5rem;margin-bottom:16px}
+.card-title{font-family:var(--font-head);font-size:1.1rem;color:var(--neon);margin-bottom:12px;font-weight:700}
+.card-text{color:var(--text2);font-size:0.95rem;line-height:1.8}
+
+/* ===== TIMELINE ===== */
+#festival-calendar{background:var(--bg2)}
+.timeline{position:relative;max-width:900px;margin:0 auto;padding:20px 0}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,transparent,var(--neon),var(--neon2),var(--neon3),transparent);transform:translateX(-50%)}
+.timeline-month{text-align:center;margin:40px 0 20px;position:relative;z-index:2}
+.timeline-month h3{display:inline-block;font-family:var(--font-head);font-size:0.85rem;color:var(--bg);background:linear-gradient(135deg,var(--neon),var(--neon2));padding:8px 24px;border-radius:20px;letter-spacing:2px;text-transform:uppercase}
+.timeline-item{display:flex;gap:0;margin-bottom:40px;position:relative;align-items:flex-start}
+.timeline-item:nth-child(even){flex-direction:row-reverse}
+.timeline-dot{position:absolute;left:50%;top:24px;transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:var(--neon);border:3px solid var(--bg);box-shadow:0 0 20px var(--neon);z-index:3;transition:var(--transition)}
+.timeline-item.visible .timeline-dot{box-shadow:0 0 30px var(--neon),0 0 60px rgba(0,245,255,0.4)}
+.timeline-card{width:44%;background:var(--glass);border:1px solid var(--glass-border);border-radius:16px;padding:24px;backdrop-filter:blur(10px);transition:var(--transition);opacity:0;transform:translateX(-40px)}
+.timeline-item:nth-child(even) .timeline-card{transform:translateX(40px)}
+.timeline-item.visible .timeline-card{opacity:1;transform:translateX(0)}
+.timeline-card:hover{border-color:var(--neon);box-shadow:0 0 30px rgba(0,245,255,0.1)}
+.timeline-card img{width:100%;height:140px;object-fit:cover;border-radius:10px;margin-bottom:14px;background:var(--bg3)}
+.timeline-card .fest-name{font-family:var(--font-head);font-size:0.9rem;color:var(--neon);margin-bottom:8px}
+.timeline-card p{font-size:0.88rem;color:var(--text2);line-height:1.7}
+
+/* ===== COMPETITIONS & WORKSHOPS ===== */
+#competitions,#workshops{background:var(--bg3)}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;max-width:1100px;margin:0 auto 60px}
+.event-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:20px;overflow:hidden;transition:var(--transition);opacity:0;transform:translateY(30px)}
+.event-card.visible{opacity:1;transform:translateY(0)}
+.event-card:hover{border-color:var(--neon);box-shadow:0 20px 60px rgba(0,245,255,0.1);transform:translateY(-6px)}
+.event-card img{width:100%;height:180px;object-fit:cover;background:var(--bg2)}
+.event-body{padding:24px}
+.event-title{font-family:var(--font-head);font-size:1rem;color:var(--neon);margin-bottom:10px}
+.event-desc{font-size:0.88rem;color:var(--text2);margin-bottom:16px;line-height:1.7}
+.rules-toggle{font-family:var(--font-mono);font-size:0.75rem;color:var(--neon2);cursor:pointer;background:rgba(123,47,255,0.1);border:1px solid rgba(123,47,255,0.3);border-radius:8px;padding:6px 14px;margin-bottom:12px;transition:var(--transition)}
+.rules-toggle:hover{background:rgba(123,47,255,0.2)}
+.rules-list{display:none;background:rgba(0,0,0,0.3);border-radius:10px;padding:14px;margin-bottom:16px}
+.rules-list.open{display:block}
+.rules-list li{font-size:0.82rem;color:var(--text2);margin-bottom:6px;padding-left:14px;position:relative;list-style:none}
+.rules-list li::before{content:'▸';position:absolute;left:0;color:var(--neon);font-size:0.7rem}
+/* Workshop meta */
+.workshop-meta{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.meta-tag{font-size:0.75rem;padding:4px 12px;border-radius:20px;font-family:var(--font-mono)}
+.meta-venue{background:rgba(0,245,255,0.1);color:var(--neon);border:1px solid rgba(0,245,255,0.2)}
+.meta-time{background:rgba(255,217,61,0.1);color:var(--gold);border:1px solid rgba(255,217,61,0.2)}
+
+/* ===== FORMS ===== */
+.reg-form{margin-top:16px}
+.reg-form input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:10px 14px;color:var(--text);font-family:var(--font-body);font-size:0.85rem;margin-bottom:10px;transition:var(--transition);outline:none}
+.reg-form input:focus{border-color:var(--neon);background:rgba(0,245,255,0.05)}
+.reg-form input::placeholder{color:var(--text2)}
+.btn-sm{padding:10px 24px;font-size:0.8rem;border-radius:30px;width:100%;justify-content:center}
+.upcoming-section{max-width:1100px;margin:0 auto}
+.upcoming-title{font-family:var(--font-head);font-size:1.2rem;color:var(--neon3);margin-bottom:20px}
+.upcoming-list{display:flex;flex-direction:column;gap:12px}
+.upcoming-item{background:var(--glass);border:1px solid rgba(255,47,123,0.2);border-radius:12px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;transition:var(--transition)}
+.upcoming-item:hover{border-color:var(--neon3);box-shadow:0 0 20px rgba(255,47,123,0.1)}
+.upcoming-item span{font-size:0.9rem;color:var(--text)}
+.upcoming-badge{font-family:var(--font-mono);font-size:0.7rem;background:rgba(255,47,123,0.15);color:var(--neon3);border:1px solid rgba(255,47,123,0.3);padding:4px 12px;border-radius:20px}
+
+/* ===== CULTURAL FEST ===== */
+#cultural{background:var(--bg)}
+.cultural-hero{text-align:center;margin-bottom:60px;position:relative}
+.fest-name-big{font-family:var(--font-head);font-size:clamp(4rem,12vw,9rem);font-weight:900;background:linear-gradient(135deg,var(--neon3),var(--gold),var(--neon));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:6px;line-height:1;margin-bottom:10px;animation:pulse-glow 3s ease-in-out infinite alternate}
+@keyframes pulse-glow{0%{filter:drop-shadow(0 0 20px rgba(255,47,123,0.4))}100%{filter:drop-shadow(0 0 40px rgba(0,245,255,0.5))}}
+.fest-subtitle{font-family:var(--font-mono);font-size:0.8rem;color:var(--text2);letter-spacing:4px;text-transform:uppercase}
+/* Gallery scroll */
+.gallery-wrap{overflow:hidden;margin-bottom:60px}
+.gallery-track{display:flex;gap:16px;animation:scroll-gallery 25s linear infinite;width:max-content}
+.gallery-track:hover{animation-play-state:paused}
+.gallery-wrap::before,.gallery-wrap::after{content:'';position:absolute;top:0;bottom:0;width:80px;z-index:2;pointer-events:none}
+.gallery-wrap{position:relative}
+.gallery-wrap::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+.gallery-wrap::after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+@keyframes scroll-gallery{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.gallery-img{width:220px;height:150px;border-radius:14px;object-fit:cover;background:var(--bg2);flex-shrink:0;border:1px solid var(--glass-border);transition:var(--transition)}
+.gallery-img:hover{transform:scale(1.05);border-color:var(--neon3)}
+
+/* Cultural events */
+.cultural-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px;max-width:1100px;margin:0 auto}
+.cultural-card{background:linear-gradient(135deg,rgba(255,47,123,0.05),rgba(255,217,61,0.03));border:1px solid rgba(255,47,123,0.2);border-radius:20px;overflow:hidden;transition:var(--transition);opacity:0;transform:translateY(30px)}
+.cultural-card.visible{opacity:1;transform:translateY(0)}
+.cultural-card:hover{border-color:var(--neon3);box-shadow:0 20px 60px rgba(255,47,123,0.1);transform:translateY(-5px)}
+.cultural-card img{width:100%;height:160px;object-fit:cover;background:var(--bg2)}
+.cultural-body{padding:20px}
+.cultural-title{font-family:var(--font-head);font-size:0.95rem;color:var(--neon3);margin-bottom:8px}
+
+/* ===== TECHNICAL FEST ===== */
+#technical{background:var(--bg2)}
+#tech-canvas{position:absolute;inset:0;z-index:0;opacity:0.25}
+.tech-hero{text-align:center;margin-bottom:60px;position:relative;z-index:1}
+.tech-name-big{font-family:var(--font-head);font-size:clamp(4rem,12vw,9rem);font-weight:900;background:linear-gradient(135deg,var(--neon),var(--neon2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:6px;line-height:1;margin-bottom:10px}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;max-width:1100px;margin:0 auto;position:relative;z-index:1}
+.tech-card{background:rgba(0,0,0,0.5);border:1px solid rgba(0,245,255,0.15);border-radius:20px;padding:28px;transition:var(--transition);position:relative;overflow:hidden;opacity:0;transform:translateY(30px)}
+.tech-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(0,245,255,0.05),transparent);opacity:0;transition:var(--transition)}
+.tech-card:hover::before{opacity:1}
+.tech-card.visible{opacity:1;transform:translateY(0)}
+.tech-card:hover{border-color:var(--neon);box-shadow:0 0 40px rgba(0,245,255,0.15);transform:translateY(-5px)}
+.tech-card-icon{font-size:2.8rem;margin-bottom:16px}
+.tech-card-title{font-family:var(--font-head);font-size:1.1rem;color:var(--neon);margin-bottom:10px}
+.prize-section{margin:14px 0;padding:12px;background:rgba(255,217,61,0.05);border:1px solid rgba(255,217,61,0.2);border-radius:10px}
+.prize-label{font-family:var(--font-mono);font-size:0.7rem;color:var(--gold);letter-spacing:2px;text-transform:uppercase;margin-bottom:4px}
+.prize-value{font-size:1.2rem;font-weight:700;color:var(--gold)}
+
+/* ===== FOOTER ===== */
+footer{position:relative;z-index:1;background:rgba(0,0,0,0.8);border-top:1px solid var(--glass-border);padding:50px 60px 30px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:40px}
+.footer-brand{font-family:var(--font-head);font-size:1.4rem;color:var(--neon);margin-bottom:12px}
+.footer-text{color:var(--text2);font-size:0.88rem;line-height:1.7}
+.footer-heading{font-family:var(--font-head);font-size:0.8rem;color:var(--neon);margin-bottom:16px;letter-spacing:2px;text-transform:uppercase}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:8px}
+.footer-links a{color:var(--text2);text-decoration:none;font-size:0.88rem;transition:color 0.3s}
+.footer-links a:hover{color:var(--neon)}
+.footer-contact{font-size:0.85rem;color:var(--text2);line-height:2}
+.footer-contact span{color:var(--neon)}
+.footer-bottom{border-top:1px solid var(--glass-border);padding-top:20px;text-align:center;color:var(--text2);font-size:0.8rem;font-family:var(--font-mono)}
+
+/* ===== MOBILE ===== */
+@media(max-width:900px){
+  nav{padding:14px 20px}
+  nav.scrolled{padding:10px 20px}
+  .nav-links{display:none;position:fixed;inset:0;background:rgba(4,6,15,0.98);flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:999}
+  .nav-links.open{display:flex}
+  .nav-links a{font-size:1.1rem;padding:12px 30px}
+  .hamburger{display:flex;z-index:1001}
+  section{padding:80px 20px 40px}
+  .about-grid{grid-template-columns:1fr}
+  .timeline::before{left:20px}
+  .timeline-item,.timeline-item:nth-child(even){flex-direction:column;padding-left:50px}
+  .timeline-dot{left:20px}
+  .timeline-card,.timeline-item:nth-child(even) .timeline-card{width:100%;transform:translateX(0);opacity:0;transform:translateY(20px)}
+  .timeline-item.visible .timeline-card,.timeline-item:nth-child(even).visible .timeline-card{opacity:1;transform:translateY(0)}
+  .footer-grid{grid-template-columns:1fr}
+  footer{padding:40px 20px 20px}
+  .tech-grid,.cultural-grid,.cards-grid{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .hero-btns{flex-direction:column;align-items:center}
+  .fest-name-big,.tech-name-big{font-size:clamp(3rem,20vw,5rem)}
+}
+
+/* ===== ANIMATIONS ===== */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 0.8s var(--transition),transform 0.8s var(--transition)}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-left{opacity:0;transform:translateX(-40px);transition:opacity 0.8s var(--transition),transform 0.8s var(--transition)}
+.reveal-left.visible{opacity:1;transform:translateX(0)}
+.reveal-right{opacity:0;transform:translateX(40px);transition:opacity 0.8s var(--transition),transform 0.8s var(--transition)}
+.reveal-right.visible{opacity:1;transform:translateX(0)}
+
+/* Stagger delays */
+.delay-1{transition-delay:0.1s}.delay-2{transition-delay:0.2s}.delay-3{transition-delay:0.3s}.delay-4{transition-delay:0.4s}.delay-5{transition-delay:0.5s}
+
+/* Glowing text */
+.glow-text{text-shadow:0 0 20px currentColor}
+
+/* Divider */
+.divider{width:80px;height:3px;background:linear-gradient(90deg,var(--neon),var(--neon2));border-radius:2px;margin:0 auto 20px}
+
+/* Toast */
+.toast{position:fixed;bottom:30px;right:30px;background:rgba(0,245,255,0.1);border:1px solid var(--neon);color:var(--neon);padding:14px 24px;border-radius:12px;font-family:var(--font-mono);font-size:0.85rem;z-index:9999;transform:translateY(100px);opacity:0;transition:var(--transition)}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<!-- Scroll progress bar -->
+<div id="scroll-progress"></div>
+
+<!-- Scroll to top -->
+<button id="scroll-top-btn" title="Back to top">↑</button>
+
+<!-- Decision Maker FAB -->
+<button id="decision-fab">🎯 Find Your Event</button>
+
+<!-- Decision Maker Modal -->
+<div id="decision-overlay">
+  <div id="decision-panel"></div>
+</div>
+
+<!-- Particle Canvas -->
+<canvas id="particles-canvas"></canvas>
+<div class="toast" id="toast">Registration submitted! ✓</div>
+
+<!-- ===== NAVBAR ===== -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">
+    <div class="nav-logo-img" style="display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:0.6rem;font-weight:900;color:var(--neon);letter-spacing:0">CC</div>
+    <span class="nav-logo-text">Cummins</span>
+  </a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#home" class="active">Home</a></li>
+    <li><a href="#festival-calendar">Calendar</a></li>
+    <li><a href="#competitions">Competitions</a></li>
+    <li><a href="#workshops">Workshops</a></li>
+    <li><a href="#cultural">Cultural</a></li>
+    <li><a href="#technical">Technical</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ========== PAGE 1: HOME ========== -->
+<section id="home">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow reveal">✦ Cummins College of Engineering · Pune</div>
+    <h1 class="hero-title reveal delay-1">Cummins<br>Fest Hub</h1>
+    <p class="hero-sub reveal delay-2">Where passion meets purpose. Experience the grandest celebrations of culture, technology, and talent under one roof.</p>
+    <div class="hero-btns reveal delay-3">
+      <a href="#cultural" class="btn btn-primary">✦ Cultural Fest</a>
+      <a href="#technical" class="btn btn-outline">⟡ Technical Fest</a>
+    </div>
+  </div>
+
+  <!-- About Section -->
+  <div style="margin-top:120px">
+    <div class="section-header reveal">
+      <span class="section-tag">About Us</span>
+      <h2 class="section-title">The College &amp; The Fest</h2>
+      <div class="divider"></div>
+    </div>
+    <div class="about-grid">
+      <div class="glass-card reveal-left">
+        <div class="card-icon">🏛️</div>
+        <div class="card-title">Cummins College of Engineering</div>
+        <p class="card-text">Cummins College of Engineering for Women, Nagpur is a premier technical institution. It has consistently ranked among the top engineering colleges in Maharashtra, nurturing women engineers with excellence, innovation, and leadership. The campus is a vibrant hub of academic rigour and holistic development.</p>
+      </div>
+      <div class="glass-card reveal-right">
+        <div class="card-icon">🎉</div>
+        <div class="card-title">The Annual Fest</div>
+        <p class="card-text">The annual fests at Cummins — <strong style="color:var(--neon3)">ANANYA</strong> (Cultural) and <strong style="color:var(--neon)">AVISHKAR</strong> (Technical) — are the most awaited events of the academic year. Bringing together thousands of students from across Maharashtra, these fests are a celebration of art, innovation, and the spirit of Cummins. From electrifying performances to cutting-edge tech competitions, the fests define campus life.</p>
+      </div>
+      <div class="glass-card reveal-left delay-2">
+        <div class="card-icon">👩‍🎓</div>
+        <div class="card-title">Student-Led Excellence</div>
+        <p class="card-text">Every event is conceptualised, planned, and executed by the talented student body of Cummins. With over 30 clubs and committees, students gain real-world experience in event management, marketing, logistics, and creative direction — making these fests not just celebrations but transformative experiences.</p>
+      </div>
+      <div class="glass-card reveal-right delay-2">
+        <div class="card-icon">🌟</div>
+        <div class="card-title">Why Cummins Fest?</div>
+        <p class="card-text">With celebrity performances, national-level competitions, industry expert workshops, and a buzzing cultural showcase, Cummins Fest is where dreams take flight. Whether you are a performer, a maker, a coder, or a creator — there's a stage here for you. Join thousands of participants and witness the magic of Cummins!</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PAGE 2: FESTIVAL CALENDAR ========== -->
+<section id="festival-calendar">
+  <div class="section-header reveal">
+    <span class="section-tag">Throughout the Year</span>
+    <h2 class="section-title">Festival Calendar</h2>
+    <div class="divider"></div>
+    <p style="color:var(--text2);max-width:500px;margin:10px auto 0">Celebrating every season with colour, joy, and tradition on campus</p>
+  </div>
+
+  <div class="timeline">
+    <!-- JANUARY -->
+    <div class="timeline-month reveal"><h3>January</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Makar_Sankranti_kite_festival.jpg/640px-Makar_Sankranti_kite_festival.jpg" alt="Makar Sankranti" onerror="this.style.background='linear-gradient(135deg,#1a1a2e,#16213e)';this.removeAttribute('src')">
+        <div class="fest-name">🪁 Makar Sankranti</div>
+        <p>Marking the sun's northward journey, Sankranti is celebrated on campus with kite flying competitions, til-gul exchanges, and traditional decorations. Students come together in colourful attire to enjoy the festivity on the college ground.</p>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#1a1a2e,#0d3b7a);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🇮🇳</div>
+        <div class="fest-name">🇮🇳 Republic Day</div>
+        <p>Republic Day is observed with great pride at Cummins. The college hosts flag-hoisting ceremonies, cultural performances, and patriotic events. Students participate in parades and displays, reaffirming the values of democracy and national unity.</p>
+      </div>
+    </div>
+
+    <!-- MARCH -->
+    <div class="timeline-month reveal"><h3>March</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Holi_Festival_2018.jpg/640px-Holi_Festival_2018.jpg" alt="Holi" onerror="this.style.background='linear-gradient(135deg,#ff6b6b,#ffd93d)';this.removeAttribute('src')">
+        <div class="fest-name">🎨 Holi</div>
+        <p>The festival of colours bursts onto the Cummins campus in full vibrancy! Students play Holi with organic colours, dance to Bollywood beats, enjoy traditional Holi snacks, and celebrate the victory of good over evil in an atmosphere of pure joy.</p>
+      </div>
+    </div>
+
+    <!-- AUGUST -->
+    <div class="timeline-month reveal"><h3>August</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#1a3a1a,#0d5e3f);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🦚</div>
+        <div class="fest-name">🦚 Janmashtami</div>
+        <p>The birth of Lord Krishna is celebrated with great devotion at Cummins. Students perform Dahi Handi, stage skit performances depicting Krishna's childhood tales, make rangoli, and participate in singing devotional songs in a spirited community gathering.</p>
+      </div>
+    </div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#1c1c3a,#3a1c1c);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🎖️</div>
+        <div class="fest-name">🎖️ Independence Day</div>
+        <p>Independence Day at Cummins is a proud and solemn occasion. The tricolour is unfurled with dignity, followed by an inspiring address, student performances on patriotic themes, and cultural events celebrating 75+ years of India's freedom and progress.</p>
+      </div>
+    </div>
+
+    <!-- SEPTEMBER -->
+    <div class="timeline-month reveal"><h3>September</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#2a1a0a,#5c3a0a);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🐘</div>
+        <div class="fest-name">🐘 Ganesh Chaturthi</div>
+        <p>Ganesh Chaturthi is the biggest campus celebration of the year! The installation of Ganesh idol, daily aarti, cultural programmes, and the grand visarjan procession fill the campus with festive energy for 10 days. Clay Ganesh-making competitions are a highlight!</p>
+      </div>
+    </div>
+
+    <!-- OCTOBER -->
+    <div class="timeline-month reveal"><h3>October</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#2a0a2a,#7a0a5a);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">💃</div>
+        <div class="fest-name">💃 Navratri / Garba Night</div>
+        <p>The nine nights of Navratri come alive with the campus Garba Night — a high-energy event where students dress in traditional Chaniya Choli, dance to folk and Bollywood Garba beats, and compete in Dandiya performances. Prizes for best dancer and best attire are a big draw!</p>
+      </div>
+    </div>
+
+    <!-- NOVEMBER -->
+    <div class="timeline-month reveal"><h3>November</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#2a1a00,#5a3a00);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🪔</div>
+        <div class="fest-name">🪔 Diwali</div>
+        <p>The festival of lights transforms the Cummins campus into a glittering wonderland. Rangoli competitions, diya decoration, lantern making, and a Lakshmi Puja bring together the campus community before the vacation. Students share sweets and celebrate the triumph of light over darkness.</p>
+      </div>
+    </div>
+
+    <!-- DECEMBER -->
+    <div class="timeline-month reveal"><h3>December</h3></div>
+
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-card">
+        <div style="width:100%;height:140px;border-radius:10px;background:linear-gradient(135deg,#0a1a0a,#0a3a1a);display:flex;align-items:center;justify-content:center;font-size:3rem;margin-bottom:14px">🎄</div>
+        <div class="fest-name">🎄 Christmas</div>
+        <p>Christmas at Cummins brings warmth and cheer! A beautifully decorated tree, carol singing, Secret Santa exchanges, and Christmas-themed art competitions make December magical. The spirit of giving and community bonding shines bright as the semester concludes on a festive note.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PAGE 3: COMPETITIONS ========== -->
+<section id="competitions">
+  <div class="section-header reveal">
+    <span class="section-tag">Showcase Your Talent</span>
+    <h2 class="section-title">Competitions</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="cards-grid">
+    <!-- Logo Making -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=180&fit=crop" alt="Logo Making" onerror="this.style.background='linear-gradient(135deg,#0d1b2a,#1b2d4f)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">🎨 Logo Making Competition</div>
+        <p class="event-desc">Design a compelling logo that communicates a brand's identity through typography, colour, and form. Participants will be judged on creativity, originality, and execution using tools of their choice.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules &amp; Regulations</button>
+        <ul class="rules-list">
+          <li>Individual participation only</li>
+          <li>Time limit: 3 hours on the day of the event</li>
+          <li>Tools: Adobe Illustrator / Figma / Canva allowed</li>
+          <li>Theme will be revealed 30 minutes before start</li>
+          <li>Plagiarism or pre-made designs will lead to disqualification</li>
+          <li>Submission as PNG/PDF (A4 size)</li>
+        </ul>
+        
+          <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/X1VF8DVHuYrbg1GNA'">
+Register →
+</button>
+        
+      </div>
+    </div>
+
+    <!-- Clay Ganesh -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1567095761054-7a02e69e5c43?w=400&h=180&fit=crop" alt="Clay Ganesh" onerror="this.style.background='linear-gradient(135deg,#2a1a0a,#4a2a0a)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">🐘 Clay Ganesh Making</div>
+        <p class="event-desc">Celebrate the spirit of Ganesh Chaturthi by crafting an eco-friendly clay Ganesh idol. This competition honours tradition while promoting sustainable celebrations. Open to all creativity levels!</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules &amp; Regulations</button>
+        <ul class="rules-list">
+          <li>Teams of 1–3 participants</li>
+          <li>Use only natural / eco-friendly clay (provided by organisers)</li>
+          <li>Time limit: 2.5 hours</li>
+          <li>No pre-moulded parts; must be made from scratch</li>
+          <li>Idols will be judged on detailing, creativity, and eco-friendliness</li>
+          <li>Participants must bring their own tools</li>
+        </ul>
+        
+          <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/Z3Qpe9tQoG5ZuTFD6'">
+Register →
+</button>
+        
+      </div>
+    </div>
+
+    <!-- Rangoli -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1601128533718-374ffcca299b?w=400&h=180&fit=crop" alt="Rangoli" onerror="this.style.background='linear-gradient(135deg,#2a0a2a,#4a0a4a)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">🌸 Rangoli Competition</div>
+        <p class="event-desc">A riot of colours on the floor! Create mesmerising rangoli patterns that tell a story, celebrate a festival, or express pure artistry. Traditional and modern styles both welcome.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules &amp; Regulations</button>
+        <ul class="rules-list">
+          <li>Teams of 2–4 participants</li>
+          <li>Designated space: 5×5 feet per team</li>
+          <li>Rangoli colours, flowers, diyas provided; additional material personal</li>
+          <li>Time limit: 2 hours</li>
+          <li>Judged on creativity, symmetry, colour harmony, and neatness</li>
+          <li>Theme: "India — A Cultural Tapestry"</li>
+        </ul>
+        
+          <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/KSVyQsPSRpcB69MY9 rangoli'">
+Register →
+</button>
+        
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming -->
+  <div class="upcoming-section reveal">
+    <div class="upcoming-title">⏰ Upcoming Competitions</div>
+    <div class="upcoming-list">
+      <div class="upcoming-item"><span>Photography Competition — "The Unseen Campus"</span><span class="upcoming-badge">Nov 12</span></div>
+      <div class="upcoming-item"><span>Short Film Making — 48-hour Challenge</span><span class="upcoming-badge">Nov 20</span></div>
+      <div class="upcoming-item"><span>Poster Design — "Future of AI"</span><span class="upcoming-badge">Dec 5</span></div>
+      <div class="upcoming-item"><span>Debate Competition — Inter-College</span><span class="upcoming-badge">Dec 15</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PAGE 4: WORKSHOPS ========== -->
+<section id="workshops">
+  <div class="section-header reveal">
+    <span class="section-tag">Learn · Build · Grow</span>
+    <h2 class="section-title">Workshops</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="cards-grid">
+    <!-- Robo Car -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=400&h=180&fit=crop" alt="Robo Car" onerror="this.style.background='linear-gradient(135deg,#0a1a2a,#0a2a4a)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">🤖 Robo Car Workshop</div>
+        <div class="workshop-meta">
+          <span class="meta-tag meta-venue">📍 ECE Lab, Block B</span>
+          <span class="meta-tag meta-time">🕐 10:00 AM – 4:00 PM</span>
+        </div>
+        <p class="event-desc">Build your own line-following robot car from scratch! This hands-on workshop covers Arduino programming, sensor integration, motor control, and chassis assembly. Perfect for beginners and intermediate robotics enthusiasts.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Workshop Details</button>
+        <ul class="rules-list">
+          <li>Duration: 6 hours (1 day)</li>
+          <li>All components and kits provided</li>
+          <li>Laptop with Arduino IDE required</li>
+          <li>Prerequisites: Basic C programming knowledge</li>
+          <li>Certificate of participation provided</li>
+          <li>Seats limited to 30 participants</li>
+        </ul>
+        <div class="reg-form">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Email Address" required>
+          <input type="tel" placeholder="Phone Number" required>
+          <button class="btn btn-primary btn-sm" onclick="submitReg()">Enroll Now →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AWS -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=400&h=180&fit=crop" alt="AWS" onerror="this.style.background='linear-gradient(135deg,#1a0a00,#3a1a00)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">☁️ AWS Workshop</div>
+        <div class="workshop-meta">
+          <span class="meta-tag meta-venue">📍 CS Seminar Hall</span>
+          <span class="meta-tag meta-time">🕐 9:00 AM – 1:00 PM</span>
+        </div>
+        <p class="event-desc">Dive into cloud computing with Amazon Web Services! Learn to deploy applications on EC2, manage S3 storage, set up Lambda functions, and understand cloud architecture basics. Industry mentors from AWS will guide you through real projects.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Workshop Details</button>
+        <ul class="rules-list">
+          <li>Duration: 4 hours</li>
+          <li>Free AWS student account setup assistance</li>
+          <li>Laptop mandatory</li>
+          <li>Topics: EC2, S3, Lambda, IAM, CloudWatch</li>
+          <li>AWS certification prep materials included</li>
+          <li>Maximum 50 participants</li>
+        </ul>
+        <div class="reg-form">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Email Address" required>
+          <input type="tel" placeholder="Phone Number" required>
+          <button class="btn btn-primary btn-sm" onclick="submitReg()">Enroll Now →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GitHub Copilot -->
+    <div class="event-card">
+      <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=180&fit=crop" alt="GitHub Copilot" onerror="this.style.background='linear-gradient(135deg,#0a0a1a,#1a0a3a)';this.removeAttribute('src')">
+      <div class="event-body">
+        <div class="event-title">🤖 GitHub Copilot Workshop</div>
+        <div class="workshop-meta">
+          <span class="meta-tag meta-venue">📍 IT Lab 3, Block A</span>
+          <span class="meta-tag meta-time">🕐 2:00 PM – 6:00 PM</span>
+        </div>
+        <p class="event-desc">Master AI-assisted coding with GitHub Copilot! Learn to supercharge your development workflow using AI suggestions, auto-complete, and code generation. Understand prompt engineering for code and explore the future of software development.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Workshop Details</button>
+        <ul class="rules-list">
+          <li>Duration: 4 hours</li>
+          <li>GitHub Student Developer Pack required (free registration)</li>
+          <li>VS Code with Copilot extension pre-installed preferred</li>
+          <li>Topics: Prompt engineering, test generation, refactoring, docs</li>
+          <li>Hands-on mini-project included</li>
+          <li>Seats: 40 participants</li>
+        </ul>
+        <div class="reg-form">
+          <input type="text" placeholder="Your Name" required>
+          <input type="email" placeholder="Email Address" required>
+          <input type="tel" placeholder="Phone Number" required>
+          <button class="btn btn-primary btn-sm" onclick="submitReg()">Enroll Now →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upcoming Workshops -->
+  <div class="upcoming-section reveal">
+    <div class="upcoming-title">⏰ Upcoming Workshops</div>
+    <div class="upcoming-list">
+      <div class="upcoming-item"><span>Flutter App Development Bootcamp</span><span class="upcoming-badge">Nov 8</span></div>
+      <div class="upcoming-item"><span>Cybersecurity &amp; Ethical Hacking</span><span class="upcoming-badge">Nov 18</span></div>
+      <div class="upcoming-item"><span>Machine Learning with Python</span><span class="upcoming-badge">Dec 2</span></div>
+      <div class="upcoming-item"><span>3D Printing &amp; Rapid Prototyping</span><span class="upcoming-badge">Dec 10</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PAGE 5: CULTURAL FEST ========== -->
+<section id="cultural">
+  <div class="cultural-hero">
+    <div class="fest-name-big">ANANYA</div>
+    <div class="fest-subtitle">✦ Annual Cultural Festival · Cummins College ✦</div>
+    <p style="color:var(--text2);margin-top:10px;font-size:0.95rem">Where stories are danced, songs are painted, and souls find their stage</p>
+  </div>
+
+  <!-- Infinite Gallery -->
+  <div class="gallery-wrap reveal">
+    <div class="gallery-track" id="gallery-track">
+      <!-- Images duplicated for infinite scroll -->
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ff2f7b33,#ffd93d22);display:flex;align-items:center;justify-content:center;font-size:3rem">💃</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#7b2fff22,#00f5ff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎤</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ffd93d22,#ff2f7b22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎭</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#00f5ff22,#7b2fff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎶</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ff2f7b22,#00f5ff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🕺</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#7b2fff22,#ffd93d22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎪</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ffd93d22,#7b2fff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎨</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#00f5ff22,#ff2f7b22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎬</div>
+      <!-- Duplicate -->
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ff2f7b33,#ffd93d22);display:flex;align-items:center;justify-content:center;font-size:3rem">💃</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#7b2fff22,#00f5ff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎤</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ffd93d22,#ff2f7b22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎭</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#00f5ff22,#7b2fff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎶</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ff2f7b22,#00f5ff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🕺</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#7b2fff22,#ffd93d22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎪</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#ffd93d22,#7b2fff22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎨</div>
+      <div class="gallery-img" style="background:linear-gradient(135deg,#00f5ff22,#ff2f7b22);display:flex;align-items:center;justify-content:center;font-size:3rem">🎬</div>
+    </div>
+  </div>
+
+  <div class="section-header reveal" style="margin-top:40px">
+    <span class="section-tag">Cultural Events</span>
+    <h2 class="section-title">Take the Stage</h2>
+    <div class="divider" style="background:linear-gradient(90deg,var(--neon3),var(--gold))"></div>
+  </div>
+
+  <div class="cultural-grid">
+    <!-- Solo Dance -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#3a0a2a,#5a0a4a);display:flex;align-items:center;justify-content:center;font-size:4rem">💃</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Solo Dance</div>
+        <p class="event-desc">Express yourself through the language of movement. From classical Bharatanatyam to Bollywood fusion — every style has a stage here.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Duration: 3–5 minutes per performance</li>
+          <li>Any dance form permitted</li>
+          <li>Music must be submitted 2 days prior in MP3 format</li>
+          <li>Props allowed; no live instruments</li>
+          <li>Judged on technique, expression, and stage presence</li>
+        </ul>
+       <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/yiRwbbe1tN8ua9Ja9'">
+Register →
+</button>
+      </div>
+    </div>
+
+    <!-- Group Dance -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#2a0a3a,#4a0a5a);display:flex;align-items:center;justify-content:center;font-size:4rem">🕺💃</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Group Dance</div>
+        <p class="event-desc">When moves synchronise with souls, magic happens. Bring your crew and set the stage on fire with perfectly choreographed group performances.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Team size: 5–15 members</li>
+          <li>Duration: 6–10 minutes</li>
+          <li>Theme-based performance preferred</li>
+          <li>Music submission 48 hours before event</li>
+          <li>Judged on synchronisation, formation, and creativity</li>
+        </ul>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/cUkvmkCrxsHzs92K6'">
+Register →
+</button>
+      </div>
+    </div>
+
+    <!-- Solo Singing -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#0a2a3a,#0a4a5a);display:flex;align-items:center;justify-content:center;font-size:4rem">🎤</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Solo Singing</div>
+        <p class="event-desc">Your voice is your instrument — and it deserves the grandest stage. Perform live and leave the audience spellbound with your melodic artistry.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Duration: 3–5 minutes</li>
+          <li>Any language / genre permitted</li>
+          <li>Karaoke track or live instrument accompaniment allowed</li>
+          <li>No lip-syncing; live performance only</li>
+          <li>Judged on sur, taal, expression, and stage presence</li>
+        </ul>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/c8yFbRfLGuA25NND9'">
+Register →
+</button>
+      </div>
+    </div>
+
+    <!-- Group Singing -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#0a3a1a,#0a5a2a);display:flex;align-items:center;justify-content:center;font-size:4rem">🎶</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Group Singing</div>
+        <p class="event-desc">Harmony in voices, unity in notes. Bring together your choir or band for a breathtaking group singing performance that resonates in every heart.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Team size: 4–12 members</li>
+          <li>Duration: 5–8 minutes</li>
+          <li>Original compositions welcome</li>
+          <li>Instruments must be arranged independently</li>
+          <li>Judged on harmony, coordination, and selection</li>
+        </ul>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/c8yFbRfLGuA25NND9'">
+Register →
+      </div>
+    </div>
+
+    <!-- Skit -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#2a2a0a,#4a4a0a);display:flex;align-items:center;justify-content:center;font-size:4rem">🎭</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Skit</div>
+        <p class="event-desc">Short, punchy, and impactful — skits are storytelling in its most spontaneous form. Make the audience laugh, reflect, or gasp in just a few minutes.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Team size: 3–8 members</li>
+          <li>Duration: 5–7 minutes strictly</li>
+          <li>Script must be original; no vulgarity</li>
+          <li>Props and costumes allowed</li>
+          <li>Judged on script quality, acting, and message</li>
+        </ul>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/VHJYJi3FqNK4fg4w6'">
+Register →
+</button>
+      </div>
+    </div>
+
+    <!-- Drama -->
+    <div class="cultural-card">
+      <div style="height:160px;background:linear-gradient(135deg,#3a0a0a,#5a1a0a);display:flex;align-items:center;justify-content:center;font-size:4rem">🎬</div>
+      <div class="cultural-body">
+        <div class="cultural-title">Drama</div>
+        <p class="event-desc">Full-length theatrical performances that push the boundaries of storytelling. Dive deep into character, direction, and stagecraft for a transformative experience.</p>
+        <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+        <ul class="rules-list">
+          <li>Team size: 8–20 members</li>
+          <li>Duration: 20–30 minutes</li>
+          <li>Any language permitted</li>
+          <li>Stage setup time: 10 minutes</li>
+          <li>Judged on direction, acting, script, and production value</li>
+        </ul>
+        <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/VHJYJi3FqNK4fg4w6'">
+Register →
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PAGE 6: TECHNICAL FEST ========== -->
+<section id="technical" style="position:relative;overflow:hidden">
+  <canvas id="tech-canvas"></canvas>
+  <div class="tech-hero">
+    <div class="tech-name-big">AVISHKAR</div>
+    <div class="fest-subtitle" style="color:var(--text2)">✦ Annual Technical Festival · Cummins College ✦</div>
+    <p style="color:var(--text2);margin-top:10px;font-size:0.95rem">Build the future. Race the machines. Decode the impossible.</p>
+  </div>
+
+  <div class="section-header reveal" style="position:relative;z-index:1">
+    <span class="section-tag">Technical Events</span>
+    <h2 class="section-title">Compete &amp; Conquer</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="tech-grid">
+    <!-- Pitch War -->
+    <div class="tech-card">
+      <div class="tech-card-icon">💡</div>
+      <div class="tech-card-title">Pitch War</div>
+      <p class="event-desc">Present your startup idea to a panel of industry investors and mentors. A 5-minute pitch followed by a Q&A session decides who takes home the funding prize. Think big, speak boldly.</p>
+      <div class="prize-section">
+        <div class="prize-label">💰 Prize Pool</div>
+        <div class="prize-value">₹25,000</div>
+      </div>
+      <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+      <ul class="rules-list">
+        <li>Team size: 1–4 members</li>
+        <li>Pitch deck: max 10 slides</li>
+        <li>5 min pitch + 3 min Q&amp;A</li>
+        <li>Working prototype is a plus, not mandatory</li>
+        <li>Innovation and market viability are key judging criteria</li>
+      </ul>
+      <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/E9rSwFF7CuzMb4c5A'">
+Register →
+</button>
+    </div>
+
+    <!-- Robo Race -->
+    <div class="tech-card">
+      <div class="tech-card-icon">🏎️</div>
+      <div class="tech-card-title">Robo Race</div>
+      <p class="event-desc">Speed, precision, and engineering brilliance collide on the race track! Build your fastest autonomous robot and race it through an obstacle-laden track. May the fastest machine win!</p>
+      <div class="prize-section">
+        <div class="prize-label">💰 Prize Pool</div>
+        <div class="prize-value">₹15,000</div>
+      </div>
+      <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+      <ul class="rules-list">
+        <li>Team size: 2–4 members</li>
+        <li>Robot dimensions: max 30×30×30 cm</li>
+        <li>Autonomous / manual control both allowed</li>
+        <li>Robot must be built before the event; no assembly on-site</li>
+        <li>3 timed runs; best run counts</li>
+      </ul>
+      <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/ePdJUVGyUJYYTAJA6'">
+Register →
+</button>
+    </div>
+
+    <!-- Labyrinth -->
+    <div class="tech-card">
+      <div class="tech-card-icon">🌀</div>
+      <div class="tech-card-title">Labyrinth</div>
+      <p class="event-desc">Navigate your robot through a complex maze of twists, dead ends, and hidden paths. Code your path-finding algorithm to solve the labyrinth in the least time. Pure algorithmic excellence!</p>
+      <div class="prize-section">
+        <div class="prize-label">💰 Prize Pool</div>
+        <div class="prize-value">₹12,000</div>
+      </div>
+      <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+      <ul class="rules-list">
+        <li>Teams of 2–3 members</li>
+        <li>Maze dimensions revealed only on event day</li>
+        <li>Arduino / Raspberry Pi based systems preferred</li>
+        <li>Fully autonomous robots only</li>
+        <li>Time penalty for hitting walls or going out of bounds</li>
+      </ul>
+      <button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/XRHV1k7uNN2hQaP86'">
+Register →
+</button>
+    </div>
+
+    <!-- Project Competition -->
+    <div class="tech-card">
+      <div class="tech-card-icon">🔬</div>
+      <div class="tech-card-title">Project Competition</div>
+      <p class="event-desc">Showcase your semester project or a self-built innovation to a panel of professors and industry judges. The most impactful and technically sound projects receive recognition and prizes.</p>
+      <div class="prize-section">
+        <div class="prize-label">💰 Prize Pool</div>
+        <div class="prize-value">₹20,000</div>
+      </div>
+      <button class="rules-toggle" onclick="toggleRules(this)">▸ Rules</button>
+      <ul class="rules-list">
+        <li>Teams of 1–5 members</li>
+        <li>Working prototype / demo mandatory</li>
+        <li>Abstract submission 1 week before event</li>
+        <li>Presentation: 10 min + 5 min Q&amp;A</li>
+        <li>Judged on innovation, technical depth, and social impact</li>
+      </ul>
+<button class="btn btn-primary btn-sm" style="margin-top:14px"
+onclick="window.location.href='https://forms.gle/yy4i5tTeNhp5pDr46'">
+Register →
+</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand">Cummins Fest Hub</div>
+      <p class="footer-text">The official festival platform of Cummins College of Engineering for Women, Pune. Celebrating talent, culture, and technology every year.</p>
+      <div style="margin-top:16px;display:flex;gap:12px">
+        <a href="#" style="color:var(--neon);font-size:1.3rem;text-decoration:none" title="Instagram">📸</a>
+        <a href="#" style="color:var(--neon);font-size:1.3rem;text-decoration:none" title="LinkedIn">💼</a>
+        <a href="#" style="color:var(--neon);font-size:1.3rem;text-decoration:none" title="YouTube">▶️</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-heading">Quick Links</div>
+      <ul class="footer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#festival-calendar">Festival Calendar</a></li>
+        <li><a href="#competitions">Competitions</a></li>
+        <li><a href="#workshops">Workshops</a></li>
+        <li><a href="#cultural">Cultural Fest — Ananya</a></li>
+        <li><a href="#technical">Technical Fest — Avishkar</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-heading">Contact</div>
+      <div class="footer-contact">
+        <div><span>📍</span>  – 411052</div>
+        <div><span>📞</span> +91 20 2543 9134</div>
+        <div><span>✉️</span> <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="cfa9aabcbb8facbaa2a2a6a1bce1aaabbae1a6a1">[email&#160;protected]</a></div>
+        <div><span>🌐</span> www.cumminscollege.in</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">© 2025 Cummins College of Engineering for Women, Nagpur · Made with ❤️ by the Fest Committee</div>
+</footer>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ===== PARTICLES =====
+(function(){
+  const canvas=document.getElementById('particles-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H,particles=[];
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+  resize();
+  window.addEventListener('resize',resize);
+  const colors=['#00f5ff','#7b2fff','#ff2f7b'];
+  class Particle{
+    constructor(){this.reset()}
+    reset(){this.x=Math.random()*W;this.y=Math.random()*H;this.size=Math.random()*1.5+0.3;this.speedX=(Math.random()-0.5)*0.4;this.speedY=(Math.random()-0.5)*0.4;this.color=colors[Math.floor(Math.random()*colors.length)];this.alpha=Math.random()*0.6+0.1}
+    update(){this.x+=this.speedX;this.y+=this.speedY;if(this.x<0||this.x>W||this.y<0||this.y>H)this.reset()}
+    draw(){ctx.beginPath();ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fillStyle=this.color;ctx.globalAlpha=this.alpha;ctx.fill();ctx.globalAlpha=1}
+  }
+  for(let i=0;i<120;i++)particles.push(new Particle());
+  function animate(){
+    ctx.clearRect(0,0,W,H);
+    particles.forEach(p=>{p.update();p.draw()});
+    // Draw lines between close particles
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const dx=particles[i].x-particles[j].x,dy=particles[i].y-particles[j].y;
+        const dist=Math.sqrt(dx*dx+dy*dy);
+        if(dist<100){
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x,particles[i].y);
+          ctx.lineTo(particles[j].x,particles[j].y);
+          ctx.strokeStyle='rgba(0,245,255,'+(0.06*(1-dist/100))+')';
+          ctx.lineWidth=0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ===== TECH CANVAS =====
+(function(){
+  const canvas=document.getElementById('tech-canvas');
+  const ctx=canvas.getContext('2d');
+  let W,H;
+  function resize(){W=canvas.width=canvas.parentElement.offsetWidth;H=canvas.height=canvas.parentElement.offsetHeight}
+  resize();
+  window.addEventListener('resize',resize);
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const gs=50;
+    ctx.strokeStyle='rgba(0,245,255,0.08)';
+    ctx.lineWidth=0.5;
+    for(let x=0;x<W;x+=gs){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}
+    for(let y=0;y<H;y+=gs){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+    // Glowing lines
+    for(let i=0;i<3;i++){
+      const y=((t*0.5+i*(H/3))%H);
+      const grad=ctx.createLinearGradient(0,y,W,y);
+      grad.addColorStop(0,'transparent');
+      grad.addColorStop(0.5,'rgba(0,245,255,0.3)');
+      grad.addColorStop(1,'transparent');
+      ctx.strokeStyle=grad;
+      ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();
+    }
+    t++;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ===== NAVBAR =====
+const navbar=document.getElementById('navbar');
+window.addEventListener('scroll',()=>{
+  navbar.classList.toggle('scrolled',window.scrollY>50);
+  // Highlight active nav link
+  const sections=document.querySelectorAll('section[id]');
+  let cur='home';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-200)cur=s.id});
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    a.classList.toggle('active',a.getAttribute('href')==='#'+cur);
+  });
+});
+
+function toggleMenu(){
+  document.getElementById('navLinks').classList.toggle('open');
+}
+document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{
+  document.getElementById('navLinks').classList.remove('open');
+}));
+
+// ===== SCROLL ANIMATIONS =====
+const observer=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      // Timeline specific
+      if(e.target.classList.contains('timeline-item'))e.target.classList.add('visible');
+    }
+  });
+},{threshold:0.15});
+
+document.querySelectorAll('.reveal,.reveal-left,.reveal-right,.event-card,.cultural-card,.tech-card,.timeline-item').forEach(el=>observer.observe(el));
+
+// ===== STAGGER EVENT CARDS =====
+document.querySelectorAll('.event-card,.cultural-card,.tech-card').forEach((el,i)=>{
+  el.style.transitionDelay=(i%3)*0.1+'s';
+});
+
+// ===== RULES TOGGLE =====
+function toggleRules(btn){
+  const list=btn.nextElementSibling;
+  list.classList.toggle('open');
+  btn.textContent=list.classList.contains('open')?'▾ Hide Rules':'▸ Rules &amp; Regulations';
+}
+
+// ===== REGISTRATION TOAST =====
+function submitReg(e){
+  const toast=document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+
+// Make all reg form buttons work
+document.querySelectorAll('.reg-form .btn, .cultural-body .btn').forEach(btn=>{
+  btn.addEventListener('click',function(e){
+    e.preventDefault();
+    submitReg();
+  });
+});
+
+// ===== HERO REVEAL ON LOAD =====
+window.addEventListener('load',()=>{
+  document.querySelectorAll('#home .reveal, #home .reveal-left, #home .reveal-right').forEach((el,i)=>{
+    setTimeout(()=>el.classList.add('visible'),200+i*150);
+  });
+});
+</script>
+<script src="enhancements.js" defer></script>
+</body>
+</html>
